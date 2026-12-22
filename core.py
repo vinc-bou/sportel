@@ -276,3 +276,53 @@ def validate_transfer(data):
     if identifier is not None and (not isinstance(identifier,str) or len(identifier)!=32 or any(ch not in '0123456789abcdef' for ch in identifier)):
         raise ValueError('Identifiant de partage invalide.')
     return {key: data.get(key) for key in ('format','author','date','km','minutes','elevation','id')} | {'segments': segments}
+
+
+FEELINGS = {'fatigue': {'good': 'en forme', 'normal': 'normale', 'tired': 'fatigue inhabituelle'},
+            'sleep': {'good': 'bon', 'normal': 'moyen', 'poor': 'mauvais'},
+            'pain': {'none': 'aucune', 'discomfort': 'gêne légère', 'pain': 'douleur qui gêne la course'}}
+
+
+def coach_facts(journal, settings, plan, feedback, now=None):
+    """Plain French facts for the AI coach: interpreted signals, never raw numbers alone."""
+    now = now or date.today()
+    names = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+    bilan = daily_summary(journal, now)
+    lines = [f"Objectif : {settings['goal']} le {date.fromisoformat(settings['target']).strftime('%d/%m/%Y')}, "
+             f"phase {plan['phase']}, {plan['weeks_remaining']} semaines restantes.",
+             f"Récupération du jour : {plan['recovery']}.",
+             'Signaux : ' + ('; '.join(plan['alerts'] + plan['session_reasons']) or 'aucun signal d’alerte') + '.',
+             'Douleur déclarée dans le profil : ' + ('oui, course suspendue' if settings.get('pain') else 'non') + '.']
+    labels = {'sommeil_h': ('Sommeil', 'h'), 'repos_bpm': ('FC au repos', 'bpm'), 'VFC_ms': ('VFC', 'ms'), 'stress': ('Stress', '/100')}
+    measures = []
+    for key, (label, unit) in labels.items():
+        value, usual = bilan['current'].get(key), bilan['reference'].get(key)
+        if value is not None:
+            measures.append(f'{label} {value:g} {unit}' + (f' (habituellement {usual:g})' if usual is not None else ''))
+    lines.append('Mesures du jour : ' + ('; '.join(measures) or 'pas encore synchronisées') + '.')
+    lines.append('Programme de la semaine (calculé par SPORTEL, limites de sécurité) :')
+    for index, day in enumerate(plan['days']):
+        when = names[index] + ' ' + day['date'][8:10] + '/' + day['date'][5:7]
+        lines.append(f"- {when}{' (aujourd’hui)' if day['today'] else ''} : {day['kind']}"
+                     + (f", {day['minutes']} min" if day['minutes'] else '') + f". {day['detail']}")
+    lines.append(f"Volume de la semaine : {plan['week_completed']} min courues sur {plan['week_budget']} min prévues au maximum.")
+    runs = recent_runs(journal)
+    if runs:
+        identifier, run = runs[0]
+        detail = [f"{run['date'][:10]}", f"{run.get('km') or 0:g} km", f"{round(run.get('minutes') or 0)} min"]
+        if run.get('allure'):
+            detail.append('allure ' + run['allure'])
+        if run.get('bpm'):
+            detail.append(f"FC moyenne {run['bpm']:g}")
+        lines.append('Dernière sortie : ' + ', '.join(detail) + '.')
+        felt = feedback.get(identifier)
+        if felt:
+            parts = [f"effort {felt['effort']}/10" if felt.get('effort') else None] + [
+                f'{label} : {FEELINGS[key][felt[key]]}' for key, label in (('fatigue', 'fatigue'), ('sleep', 'sommeil'), ('pain', 'douleur'))
+                if felt.get(key) in FEELINGS[key]]
+            lines.append('Ressenti après cette sortie : ' + ', '.join(p for p in parts if p) + '.')
+        else:
+            lines.append('Ressenti après cette sortie : pas encore renseigné.')
+    else:
+        lines.append('Aucune sortie importée pour l’instant.')
+    return '\n'.join(lines)

@@ -202,5 +202,49 @@ class CoachModelTests(unittest.TestCase):
             self.assertIsNone(coach_model())
 
 
+
+class CoachChatTests(unittest.TestCase):
+    def test_facts_carry_signals_plan_and_feelings(self):
+        from core import coach_facts
+        now = date(2026, 3, 2)
+        settings = default_settings(True)
+        days = {str(now-timedelta(days=i)): {'date':str(now-timedelta(days=i)),'repos_bpm':50,'sommeil_h':7.5,'VFC_ms':50} for i in range(1, 10)}
+        days[str(now)] = {'date':str(now),'repos_bpm':60,'sommeil_h':5,'VFC_ms':30}
+        journal = {'days':days,'runs':{'7':{'date':str(now-timedelta(days=1))+' 09:00','km':6,'minutes':33}}}
+        feedback = {'7':{'effort':7,'fatigue':'tired','sleep':'poor','pain':'none'}}
+        facts = coach_facts(journal, settings, training(journal, settings, now, feedback), feedback, now)
+        for expected in ['VFC plus basse que d’habitude', 'Sommeil court', 'FC au repos 60 bpm (habituellement 50)',
+                         '(aujourd’hui)', 'effort 7/10', 'fatigue : fatigue inhabituelle', 'Douleur déclarée dans le profil : non']:
+            self.assertIn(expected, facts)
+
+    def test_guard_adds_ceiling_and_pain_notes(self):
+        from app import coach_guard
+        self.assertEqual(coach_guard('Fais 20 min faciles.', 25, 'Je fais quoi ?'), 'Fais 20 min faciles.')
+        self.assertIn('aucune séance ne dépasse 25 min', coach_guard('Tente 60 minutes.', 25, 'ok'))
+        self.assertIn('avis professionnel', coach_guard('Repos.', 25, "J'ai mal au genou"))
+
+    def test_message_route_saves_chat_and_handles_missing_ai(self):
+        from unittest import mock
+        client = app.test_client()
+        token = csrf_from(client.get('/inscription'))
+        client.post('/inscription', data={'csrf':token,'identifier':'coachuser','password':'Strong-Password9','confirm':'Strong-Password9'})
+        page = client.get('/coach')
+        self.assertIn(b'Mon coach', page.data)
+        token = csrf_from(page)
+        with mock.patch('app.coach_model', return_value=None):
+            missing = client.post('/coach/message', data={'csrf':token,'message':'Salut'})
+        self.assertEqual(missing.status_code, 503)
+        self.assertIn('Installer-IA', missing.get_json()['error'])
+        reply = io.BytesIO(json.dumps({'message':{'content':'<think>x</think>Repos aujourd’hui, puis 90 min dimanche.'}}).encode())
+        with mock.patch('app.coach_model', return_value='ministral-3:8b'), mock.patch('app.urlopen', return_value=reply) as call:
+            answer = client.post('/coach/message', data={'csrf':token,'message':'Je fais quoi ?'}).get_json()
+        sent = json.loads(call.call_args[0][0].data)
+        self.assertIn('DONNÉES DU COUREUR', sent['messages'][0]['content'])
+        self.assertTrue(answer['reply'].startswith('Repos aujourd’hui'))
+        self.assertIn('Rappel SPORTEL', answer['reply'])
+        self.assertIn('Repos aujourd', client.get('/coach').get_data(as_text=True))
+        self.assertEqual(client.post('/coach/message', data={'message':'x'}).status_code, 400)
+
+
 if __name__ == '__main__':
     unittest.main()

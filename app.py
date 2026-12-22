@@ -18,7 +18,7 @@ from urllib.request import Request, urlopen
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for, Response
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from core import (daily_summary, default_settings, empty_journal, export_activity, pace, read_private,
+from core import (coach_facts, daily_summary, default_settings, empty_journal, export_activity, pace, read_private,
                   recent_runs, run_date, training, trim_route, validate_transfer, write_private)
 from garmin_service import route_path, synchronize
 from outdoors import cities, forecast_weeks, weather, races
@@ -208,7 +208,10 @@ def logout():
 @app.context_processor
 def landscape():
     photos = ['coast.png'] + sorted(p.name for p in (APP_PATH/'static').glob('*.jpg'))
-    return dict(landscape=photos[(date.today()-date(2026,12,22)).days % len(photos)], forecast_weeks=forecast_weeks)
+    now = datetime.now()
+    days = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche']
+    today_label = f"{days[now.weekday()].capitalize()} {now.day} {MONTHS[now.month-1].lower()} {now.year}"
+    return dict(landscape=photos[(date.today()-date(2026,12,22)).days % len(photos)], forecast_weeks=forecast_weeks, now=now, today_label=today_label)
 
 
 @app.post('/lieu')
@@ -490,31 +493,76 @@ def coach_model():
     return next((m for m in COACH_MODELS if m in installed or m+':latest' in installed), None)
 
 
-@app.post('/conseil')
-def ai_advice():
+COACH_SYSTEM = """Tu es le coach de course à pied de SPORTEL. Tu parles français, tu tutoies, tu es chaleureux, concret et bref (8 lignes au maximum, sauf si on te demande plus).
+Règles impératives :
+- Appuie-toi uniquement sur les DONNÉES ci-dessous ; n'invente aucun chiffre. S'il manque une information, dis-le.
+- Le programme de la semaine est une limite de sécurité : ne propose jamais une séance plus longue ou plus intense que prévu, ni de volume en plus. Tu peux raccourcir, alléger, remplacer par de la marche ou déplacer une séance dans la semaine.
+- Explique tes conseils avec les signaux fournis (sommeil, FC au repos, VFC, ressenti).
+- En cas de douleur : conseille d'arrêter la course, de demander un avis professionnel et de cocher la douleur dans « Mon profil ».
+- Tu n'es pas médecin et tu ne poses pas de diagnostic."""
+PAIN_WORDS = re.compile(r"douleur|j.ai mal|mal (?:au|à|aux)|bless|tendinite|entorse|g[eê]ne", re.I)
+
+
+def coach_reply(history, facts):
+    model = coach_model()
+    if not model:
+        raise LookupError('no model')
+    messages = [{'role':'system','content':COACH_SYSTEM+'\n\nDONNÉES DU COUREUR (calculées par SPORTEL, fiables) :\n'+facts}]
+    messages += [{'role':m['role'],'content':m['content']} for m in history[-12:]]
+    body = json.dumps({'model':model,'messages':messages,'stream':False,'options':{'temperature':0.4,'num_predict':450}}).encode()
+    with urlopen(Request(OLLAMA+'/api/chat', data=body, headers={'Content-Type':'application/json'}), timeout=240) as response:
+        text = json.load(response)['message']['content']
+    return re.sub(r'<think>.*?</think>', '', text, flags=re.S).strip(), model
+
+
+def coach_guard(reply, limit, message):
+    """Safety notes the AI cannot remove: duration ceiling and pain advice."""
+    notes = []
+    if any(int(n) > limit for n in re.findall(r'(\d{2,3})\s*(?:min|minutes)\b', reply)):
+        notes.append(f'Rappel SPORTEL : cette semaine, aucune séance ne dépasse {limit} min.' if limit else
+                     'Rappel SPORTEL : le programme ne prévoit pas de course pour l’instant.')
+    if PAIN_WORDS.search(message):
+        notes.append('En cas de douleur : arrête la course, demande un avis professionnel et coche « douleur » dans Mon profil pour suspendre le programme.')
+    return reply + ''.join('\n\n'+n for n in notes)
+
+
+@app.get('/coach')
+def coach_page():
     ctx = context()
-    plan = training(ctx['journal'],ctx['settings'],feedback=ctx['feedback'])
-    tips = {'effort':'Concentre-toi sur une allure à laquelle tu peux parler normalement.',
-            'routine':'Prépare tes affaires à l’avance et respecte les jours de récupération.',
-            'regularite':'La régularité des séances faciles est ta priorité cette semaine.',
-            'recup':'Prends le temps de récupérer et reporte toute séance si tu ressens une douleur.'}
-    if ctx['settings'].get('pain') or plan['alerts'] or plan['session_reasons']:
-        tips = {'recup': tips['recup']}
-    payload = {'phase':plan['phase'],'minute_semaine':plan['week_minutes'],'recuperation':plan['recovery'],'choix':tips}
-    prompt = 'Sélectionne une remarque pertinente pour ce coureur. Réponds uniquement par une clé de choix, sans autre texte. '+json.dumps(payload,ensure_ascii=False)
+    return render_template('page.html', section='coach', **ctx, chat=read_private(ctx['profile']/'coach.bin', []))
+
+
+@app.post('/coach/message')
+def coach_message():
+    ctx = context()
+    text = request.form.get('message', '').strip()
+    if not 1 <= len(text) <= 1000:
+        return {'error':'Écris un message de 1 à 1000 caractères.'}, 400
+    plan = training(ctx['journal'], ctx['settings'], feedback=ctx['feedback'])
+    facts = coach_facts(ctx['journal'], ctx['settings'], plan, ctx['feedback'])
+    path = ctx['profile']/'coach.bin'
+    chat = read_private(path, [])
     try:
-        model = coach_model()
-        if not model:
-            raise ValueError()
-        req = Request(OLLAMA+'/api/generate', data=json.dumps({'model':model,'prompt':prompt,'stream':False,'options':{'num_predict':12,'temperature':0}}).encode(),headers={'Content-Type':'application/json'})
-        with urlopen(req, timeout=20) as response:
-            key = json.load(response)['response'].strip().strip('". ').lower()
-        if key not in tips:
-            raise ValueError()
-        flash('Conseil IA locale : '+tips[key])
-    except Exception:
-        flash('Conseil du coach : '+next(iter(tips.values())))
-    return redirect(url_for('home'))
+        reply, model = coach_reply(chat+[{'role':'user','content':text}], facts)
+        if not reply:
+            raise ValueError('empty')
+    except LookupError:
+        return {'error':'Le coach IA n’est pas installé sur ce PC. Lance Installer-IA.cmd dans le dossier SPORTEL.', 'advice':plan['advice']}, 503
+    except (OSError, ValueError, KeyError, TypeError):
+        return {'error':'Le coach IA ne répond pas. Vérifie qu’Ollama est ouvert, puis réessaie.', 'advice':plan['advice']}, 503
+    ran = [r.get('minutes') or 0 for _, r in ctx['runs'][:1]]
+    reply = coach_guard(reply, round(max([d['minutes'] for d in plan['days']] + ran)), text)
+    stamp = datetime.now().isoformat(timespec='seconds')
+    chat += [{'role':'user','content':text,'time':stamp}, {'role':'assistant','content':reply,'time':stamp,'model':model}]
+    write_private(path, chat[-40:])
+    return {'reply':reply, 'model':model}
+
+
+@app.post('/coach/effacer')
+def coach_clear():
+    write_private(current_profile()/'coach.bin', [])
+    flash('Discussion effacée.')
+    return redirect(url_for('coach_page'))
 
 
 def auto_sync():

@@ -8,7 +8,7 @@ body{background:linear-gradient(180deg,#0e234340,#08122558),var(--scene) center/
 .topbar .avatar,.pill,.sync-tag,.hero-heading a,.hero-heading button{text-shadow:none}
 .panorama{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(365px,1fr);gap:22px}
 .coaching,.outside{min-width:0}
-.outside{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(170px,30vh,460px)}
+.outside{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(18px,20vh,230px)}
 .weather{display:grid;gap:6px;background:#f2f8ffb8;padding:12px 18px;font-size:14px;color:var(--ink)}
 .wx-place{display:flex;align-items:center;gap:6px;font-size:15px}
 .wx-place .ui-icon{width:17px;height:17px}
@@ -20,7 +20,9 @@ body{background:linear-gradient(180deg,#0e234340,#08122558),var(--scene) center/
 .wx-stat{display:flex;align-items:center;gap:7px;border-left:1px solid #aeb8c3;padding-left:14px;line-height:1.2}
 .wx-stat small{display:block;font-size:11px;color:var(--muted,#5b6472)}
 .wx-stat span{font-weight:600}
-.wx-row .text-button{margin-left:auto}
+.wx-place .text-button{margin-left:auto;white-space:nowrap}
+.wx-row{flex-wrap:nowrap}
+.wx-stat{padding-left:11px}
 [hidden]{display:none!important}
 .race-head{display:flex;gap:10px;align-items:flex-start}
 .race-head .ui-icon{width:30px;height:30px;margin-top:2px}
@@ -68,3 +70,25 @@ dialog p,dialog label,dialog button{margin:8px 0}
 @media(max-width:1550px){body[data-section=today] .topbar{position:static;justify-content:flex-end;margin-bottom:12px}.coaching .week-grid{overflow:auto;grid-template-columns:repeat(7,minmax(76px,1fr))}.coaching .session-symbol{display:none}.coaching .hero-heading{flex-direction:row}.coaching .dashboard-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:1250px){.panorama{display:flex;flex-direction:column}.outside{display:contents}.weather{order:-1}.race-panel{margin-bottom:12px}.coaching .hero-heading{margin-top:12px}}
 @media(max-width:800px){.weeks,.coaching .dashboard-grid{grid-template-columns:1fr}.topbar{flex-wrap:wrap}.coaching .hero-heading{flex-wrap:wrap}.main{padding:14px}.coaching .hero-grid{grid-template-columns:1fr}}
+.coach-chat{display:grid;gap:14px}
+#chat-log{display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow:auto;padding:4px}
+.bubble{white-space:pre-wrap;padding:11px 14px;border-radius:14px;max-width:min(680px,88%);line-height:1.45;font-size:15px}
+.bubble.user{align-self:flex-end;background:#dff4ff}
+.bubble.assistant{align-self:flex-start;background:#eefbd2}
+.bubble.waiting{opacity:.7;font-style:italic}
+.bubble.error{align-self:flex-start;background:#fff1d6}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:8px}
+#chat-form{display:flex;gap:10px;align-items:flex-end}
+#chat-form textarea{flex:1;resize:vertical;min-height:48px;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid #c9d2dc}
+.sidebar{width:280px;padding:28px 22px}
+.main{margin-left:280px}
+.sidebar .brand{margin-bottom:22px}
+.side-clock{display:grid;gap:3px;margin:0 6px 26px;padding:14px 16px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff1f}
+.side-clock time{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1}
+.side-clock span{font-size:14px;color:#dfe5f0}
+.side-clock small{font-size:12px;color:#a6aec1;margin-top:6px;overflow-wrap:anywhere}
+.side-clock b{color:#fff}
+@media(max-width:1100px){.sidebar{width:240px;padding:24px 14px}.main{margin-left:240px}}
+@media(max-width:830px){.side-clock{display:none}.sidebar{width:67px}.main{margin-left:67px}}
+@media(max-width:480px){.sidebar{width:56px}.main{margin-left:56px}}
+.wx-stat span,.wx-stat small,#conditions{white-space:nowrap}

@@ -1,11 +1,10 @@
 <aside class="outside" data-place="{{ place.name if place else '' }}">
 <div class="weather card">
-<div class="wx-place"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-map"/></svg><strong>{{ place.name if place else 'Météo locale' }}</strong></div>
+<div class="wx-place"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-map"/></svg><strong>{{ place.name if place else 'Météo locale' }}</strong><button class="text-button" id="edit-city">{{ 'Modifier le lieu' if place else 'Choisir le lieu' }}</button></div>
 <div class="wx-row">
 <div class="wx-now" id="wx-now"><svg class="wx-icon" id="wx-icon" hidden aria-hidden="true" viewBox="0 0 24 24"><use href="#w-cloud"/></svg><b id="temp" hidden></b><span id="conditions">{{ 'Actualisation…' if place else 'Choisis ta commune pour commencer' }}</span></div>
 <div class="wx-stat" id="wind-box" hidden><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#w-wind"/></svg><div><small>Vent</small><span id="wind"></span></div></div>
 <div class="wx-stat" id="rain-box" hidden><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#w-drop"/></svg><div><small>Pluie</small><span id="rain"></span></div></div>
-<button class="text-button" id="edit-city">{{ 'Modifier le lieu' if place else 'Choisir le lieu' }}</button>
 </div>
 </div>
 <dialog id="city-dialog">
