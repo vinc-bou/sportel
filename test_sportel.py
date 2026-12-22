@@ -235,7 +235,7 @@ class CoachChatTests(unittest.TestCase):
             missing = client.post('/coach/message', data={'csrf':token,'message':'Salut'})
         self.assertEqual(missing.status_code, 503)
         self.assertIn('Installer-IA', missing.get_json()['error'])
-        reply = io.BytesIO(json.dumps({'message':{'content':'<think>x</think>Repos aujourd’hui, puis 90 min dimanche.'}}).encode())
+        reply = io.BytesIO(json.dumps({'message':{'content':'<think>x</think>**Repos** aujourd’hui, puis 90 min dimanche.'}}).encode())
         with mock.patch('app.coach_model', return_value='ministral-3:8b'), mock.patch('app.urlopen', return_value=reply) as call:
             answer = client.post('/coach/message', data={'csrf':token,'message':'Je fais quoi ?'}).get_json()
         sent = json.loads(call.call_args[0][0].data)

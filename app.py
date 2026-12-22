@@ -500,7 +500,8 @@ Règles impératives :
 - Le programme de la semaine est une limite de sécurité : ne propose jamais une séance plus longue ou plus intense que prévu, ni de volume en plus. Tu peux raccourcir, alléger, remplacer par de la marche ou déplacer une séance dans la semaine.
 - Explique tes conseils avec les signaux fournis (sommeil, FC au repos, VFC, ressenti).
 - En cas de douleur : conseille d'arrêter la course, de demander un avis professionnel et de cocher la douleur dans « Mon profil ».
-- Tu n'es pas médecin et tu ne poses pas de diagnostic."""
+- Tu n'es pas médecin et tu ne poses pas de diagnostic.
+- Écris en texte simple, sans Markdown (pas d'astérisques ni de titres)."""
 PAIN_WORDS = re.compile(r"douleur|j.ai mal|mal (?:au|à|aux)|bless|tendinite|entorse|g[eê]ne", re.I)
 
 
@@ -513,7 +514,9 @@ def coach_reply(history, facts):
     body = json.dumps({'model':model,'messages':messages,'stream':False,'options':{'temperature':0.4,'num_predict':450}}).encode()
     with urlopen(Request(OLLAMA+'/api/chat', data=body, headers={'Content-Type':'application/json'}), timeout=240) as response:
         text = json.load(response)['message']['content']
-    return re.sub(r'<think>.*?</think>', '', text, flags=re.S).strip(), model
+    text = re.sub(r'<think>.*?</think>', '', text, flags=re.S)
+    text = re.sub(r'\*\*(.+?)\*\*|__(.+?)__', lambda m: m.group(1) or m.group(2), text)  # plain-text chat: drop Markdown bold
+    return re.sub(r'^#+\s*', '', text, flags=re.M).strip(), model
 
 
 def coach_guard(reply, limit, message):
