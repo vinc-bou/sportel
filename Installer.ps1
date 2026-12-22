@@ -58,7 +58,7 @@ if ((Test-Path -LiteralPath (Join-Path $legacyDir 'journal.bin')) -and ($account
 $sportelWorkers = @($processes | Where-Object { $_.ExecutablePath -eq $pythonw -and $_.CommandLine -match 'app\.py' })
 $sportelChildren = @($processes | Where-Object { $_.ParentProcessId -in $sportelWorkers.ProcessId -and $_.Name -eq 'pythonw.exe' -and $_.CommandLine -match 'app\.py' })
 foreach ($worker in ($sportelChildren + $sportelWorkers)) { Stop-Process -Id $worker.ProcessId -ErrorAction SilentlyContinue }
-foreach ($name in @('app.py','core.py','outdoors.py','garmin_service.py','Lancer.ps1','Lancer-SPORTEL.cmd','requirements.txt','templates','static')) {
+foreach ($name in @('app.py','core.py','outdoors.py','garmin_service.py','Lancer.ps1','Lancer-SPORTEL.cmd','Lancer.pyw','requirements.txt','templates','static')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $appDir -Recurse -Force
 }
 try {
@@ -77,9 +77,12 @@ try {
     $shortcut.WorkingDirectory = $appDir
     $shortcut.Save()
     $shortcut = $shell.CreateShortcut($desktopShortcut)
-    $shortcut.TargetPath = Join-Path $appDir 'Lancer-SPORTEL.cmd'
+    $shortcut.TargetPath = $pythonw
+    $shortcut.Arguments = '"' + (Join-Path $appDir 'Lancer.pyw') + '"'
     $shortcut.WorkingDirectory = $appDir
-    $shortcut.WindowStyle = 7
+    $shortcut.IconLocation = (Join-Path $appDir 'static\sportel.ico') + ',0'
+    $shortcut.Description = 'Ouvrir SPORTEL, ton coach de course'
+    $shortcut.WindowStyle = 1
     $shortcut.Save()
     Start-Process 'http://127.0.0.1:18742/'
 } catch {
