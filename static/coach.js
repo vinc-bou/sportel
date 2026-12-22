@@ -44,3 +44,13 @@ if (sideTime) {
   tick();
   setInterval(tick, 15000);
 }
+const copyInvite = document.getElementById('copy-invite');
+if (copyInvite) {
+  copyInvite.onclick = async () => {
+    const field = document.getElementById('invite-url');
+    try { await navigator.clipboard.writeText(field.value); }
+    catch { field.select(); document.execCommand('copy'); }
+    copyInvite.textContent = 'Lien copié ✓';
+    setTimeout(() => { copyInvite.textContent = 'Copier le lien'; }, 2500);
+  };
+}

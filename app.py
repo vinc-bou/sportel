@@ -99,6 +99,7 @@ app.jinja_env.filters['duration'] = lambda value: '—' if value is None else (f
 app.jinja_env.globals['weekdays'] = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim']
 MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre']
 app.jinja_env.filters['month'] = lambda value: f'{MONTHS[int(value[5:7])-1]} {value[:4]}' if value else '—'
+app.jinja_env.globals['invite_url'] = 'https://github.com/vinc-bou/sportel'
 app.jinja_env.globals['goal_km'] = {'Marathon':'42,195','Semi-marathon':'21,1'}
 
 

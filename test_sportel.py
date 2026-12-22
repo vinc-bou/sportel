@@ -244,6 +244,9 @@ class CoachChatTests(unittest.TestCase):
         self.assertIn('Rappel SPORTEL', answer['reply'])
         self.assertIn('Repos aujourd', client.get('/coach').get_data(as_text=True))
         self.assertEqual(client.post('/coach/message', data={'message':'x'}).status_code, 400)
+        friends = client.get('/amis').get_data(as_text=True)
+        self.assertIn('https://github.com/vinc-bou/sportel', friends)
+        self.assertEqual(client.get('/static/invite-qr.png').status_code, 200)
 
 
 if __name__ == '__main__':

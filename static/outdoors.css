@@ -92,3 +92,9 @@ dialog p,dialog label,dialog button{margin:8px 0}
 @media(max-width:830px){.side-clock{display:none}.sidebar{width:67px}.main{margin-left:67px}}
 @media(max-width:480px){.sidebar{width:56px}.main{margin-left:56px}}
 .wx-stat span,.wx-stat small,#conditions{white-space:nowrap}
+.invite-card{display:flex;gap:22px;align-items:flex-start;margin:0 0 22px}
+.invite-card img{border-radius:12px;background:#fff;flex:none}
+.invite-card ol{margin:8px 0 12px;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.invite-link{display:flex;gap:8px;max-width:560px}
+.invite-link input{flex:1;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #c9d2dc;background:#f7f9fb}
+@media(max-width:830px){.invite-card{flex-direction:column}}
