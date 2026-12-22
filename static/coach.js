@@ -54,3 +54,24 @@ if (copyInvite) {
     setTimeout(() => { copyInvite.textContent = 'Copier le lien'; }, 2500);
   };
 }
+const runsTable = document.getElementById('runs-table');
+if (runsTable) {
+  const body = runsTable.tBodies[0];
+  const headers = [...runsTable.querySelectorAll('th[aria-sort]')];
+  runsTable.querySelectorAll('.sort-button').forEach(button => button.onclick = () => {
+    const col = Number(button.dataset.col);
+    const th = button.parentElement;
+    const descending = th.getAttribute('aria-sort') !== 'descending';
+    headers.forEach(h => h.setAttribute('aria-sort', 'none'));
+    th.setAttribute('aria-sort', descending ? 'descending' : 'ascending');
+    const key = row => { const v = row.cells[col]?.dataset.value ?? ''; return col === 0 ? v : (v === '' ? null : Number(v)); };
+    const rows = [...body.rows].filter(row => row.cells.length > 1);
+    rows.sort((a, b) => {
+      const x = key(a), y = key(b);
+      if (x === null || x === '') return 1;  // empty values always last
+      if (y === null || y === '') return -1;
+      return (x < y ? -1 : x > y ? 1 : 0) * (descending ? -1 : 1);
+    });
+    body.append(...rows);
+  });
+}

@@ -533,7 +533,12 @@ def coach_guard(reply, limit, message):
 @app.get('/coach')
 def coach_page():
     ctx = context()
-    return render_template('page.html', section='coach', **ctx, chat=read_private(ctx['profile']/'coach.bin', []))
+    try:
+        model = coach_model()
+    except (OSError, ValueError):
+        model = None
+    plan = training(ctx['journal'], ctx['settings'], feedback=ctx['feedback'])
+    return render_template('page.html', section='coach', **ctx, chat=read_private(ctx['profile']/'coach.bin', []), plan=plan, model=model)
 
 
 @app.post('/coach/message')

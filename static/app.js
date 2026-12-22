@@ -67,6 +67,7 @@ if (mapElement && routes && typeof L !== 'undefined') {
   if(bounds.isValid())map.fitBounds(bounds,{padding:[35,35],maxZoom:17});else map.setView([48.1,-3.3],8);
   let tiles=null;const button=document.getElementById('map-tiles');
   button.addEventListener('click',()=>{if(tiles){map.removeLayer(tiles);tiles=null;button.textContent='Afficher le fond de carte';}else{tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);button.textContent='Masquer le fond de carte';}});
+  button.click();  // OpenStreetMap background shown by default; the button hides it
   const controls=document.getElementById('route-controls'), caption=document.getElementById('route-caption');
   const defaultCaption=caption.textContent;
   if(routes.length===1 && Array.isArray(routes[0].masked)){
