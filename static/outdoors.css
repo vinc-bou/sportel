@@ -133,3 +133,19 @@ th[aria-sort=descending] .sort-button::after{content:'▼';font-size:10px}
 th[aria-sort=ascending] .sort-button::after{content:'▲';font-size:10px}
 th[aria-sort=none] .sort-button::after{content:'↕';font-size:10px;opacity:.4}
 .friends-main>.section-heading,.friends-main>.section-heading .muted{color:white;text-shadow:0 1px 5px #071525,0 1px 14px #061225}
+.programme-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,34%);gap:18px;align-items:start}
+.programme-main{min-width:0}
+.programme-main>.hero-grid{margin-top:0}
+.programme-coach{position:sticky;top:14px}
+.programme-coach .coach-chat{height:calc(100vh - 28px);max-height:980px;min-height:520px;grid-template-rows:auto minmax(0,1fr) auto auto auto}
+.programme-coach #chat-log{max-height:none;min-height:0}
+.coach-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.coach-head h2{margin:2px 0}
+.programme-coach #chat-form{flex-wrap:wrap}
+.programme-coach #chat-form textarea{min-width:200px}
+.programme-coach .bubble{max-width:92%}
+@media(max-width:1250px){.programme-layout{grid-template-columns:1fr}.programme-coach{position:static}.programme-coach .coach-chat{height:auto;min-height:0}.programme-coach #chat-log{max-height:60vh}}
+.programme-coach .coach-chat{height:calc(100vh - 140px);min-height:480px}
+.programme-coach .chat-suggestions{gap:6px}
+.programme-coach .suggestion{font-size:13px;padding:6px 10px;min-height:0}
+.programme-main .section-heading:not(.compact),.programme-main .section-heading:not(.compact) .muted,.programme-main>.projection,.programme-main>p.muted{color:white;text-shadow:0 1px 5px #071525,0 1px 14px #061225}

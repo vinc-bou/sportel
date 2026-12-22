@@ -274,7 +274,12 @@ def home():
 @app.get('/programme')
 def programme():
     ctx = context()
-    return render_template('page.html', section='programme', **ctx, plan=training(ctx['journal'],ctx['settings'],feedback=ctx['feedback']), latest=ctx['runs'][0] if ctx['runs'] else None)
+    try:
+        model = coach_model()
+    except (OSError, ValueError):
+        model = None
+    return render_template('page.html', section='programme', **ctx, plan=training(ctx['journal'],ctx['settings'],feedback=ctx['feedback']),
+                           latest=ctx['runs'][0] if ctx['runs'] else None, chat=read_private(ctx['profile']/'coach.bin', []), model=model)
 
 
 @app.get('/activites')
@@ -516,6 +521,7 @@ def coach_reply(history, facts):
         text = json.load(response)['message']['content']
     text = re.sub(r'<think>.*?</think>', '', text, flags=re.S)
     text = re.sub(r'\*\*(.+?)\*\*|__(.+?)__', lambda m: m.group(1) or m.group(2), text)  # plain-text chat: drop Markdown bold
+    text = re.sub(r'(?<![\w*])\*(\S[^*\n]*?)\*(?![\w*])', r'\1', text)  # and italics
     return re.sub(r'^#+\s*', '', text, flags=re.M).strip(), model
 
 
@@ -532,13 +538,7 @@ def coach_guard(reply, limit, message):
 
 @app.get('/coach')
 def coach_page():
-    ctx = context()
-    try:
-        model = coach_model()
-    except (OSError, ValueError):
-        model = None
-    plan = training(ctx['journal'], ctx['settings'], feedback=ctx['feedback'])
-    return render_template('page.html', section='coach', **ctx, chat=read_private(ctx['profile']/'coach.bin', []), plan=plan, model=model)
+    return redirect(url_for('programme', _anchor='coach'))
 
 
 @app.post('/coach/message')
@@ -571,7 +571,7 @@ def coach_message():
 def coach_clear():
     write_private(current_profile()/'coach.bin', [])
     flash('Discussion effacée.')
-    return redirect(url_for('coach_page'))
+    return redirect(url_for('programme', _anchor='coach'))
 
 
 def auto_sync():
