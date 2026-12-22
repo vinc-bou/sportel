@@ -4,7 +4,7 @@ Coach de course à pied privé pour Windows 10/11. Il lit ta montre Garmin, adap
 
 ## Installer
 
-1. Télécharge [SPORTEL-Installer.exe](https://github.com/vinc-bou/sportel/releases/latest/download/SPORTEL-Installer.exe) sur ton PC Windows 10 ou 11.
+1. Télécharge [SPORTEL-Installer.exe](https://github.com/vinc-bou/sportel/releases/download/v2.4.1/SPORTEL-Installer.exe) sur ton PC Windows 10 ou 11.
 2. Double-clique sur le fichier téléchargé et garde la fenêtre d'installation ouverte. Python et les dépendances nécessaires s'installent automatiquement avec une connexion Internet.
 3. Réponds `O` pour installer le coach IA local (facultatif, 3 à 6 Go), ou `N` pour continuer sans lui.
 4. SPORTEL s'ouvre dans ton navigateur. Crée ton compte local, puis clique sur « Connecter Garmin ».
