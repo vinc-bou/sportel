@@ -1,0 +1,14 @@
+<div class="section-heading outlook"><h2>Les 3 prochaines semaines</h2><span class="pill blue">Provisoire</span></div>
+<section class="weeks">
+{% for week in forecast_weeks(plan,settings) %}
+<article class="card">
+<strong>Semaine +{{ loop.index }}</strong>
+<small>{{ week.start.strftime('%d/%m') }} – {{ week.end.strftime('%d/%m') }}</small>
+{% for n, day, kind, minutes in week.slots %}
+<p>{{ weekdays[n] }} {{ day }} · {{ kind }} · {{ minutes }} min</p>
+{% endfor %}
+<small>{{ week.message }}</small>
+</article>
+{% endfor %}
+</section>
+<p class="projection">Prévisions recalculées après chaque sortie et bilan. Les durées supposent une récupération satisfaisante.</p>

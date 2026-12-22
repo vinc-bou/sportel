@@ -1,0 +1,26 @@
+<aside class="outside" data-place="{{ place.name if place else '' }}">
+<div class="weather card">
+<div class="wx-place"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-map"/></svg><strong>{{ place.name if place else 'Météo locale' }}</strong></div>
+<div class="wx-row">
+<div class="wx-now" id="wx-now"><svg class="wx-icon" id="wx-icon" hidden aria-hidden="true" viewBox="0 0 24 24"><use href="#w-cloud"/></svg><b id="temp" hidden></b><span id="conditions">{{ 'Actualisation…' if place else 'Choisis ta commune pour commencer' }}</span></div>
+<div class="wx-stat" id="wind-box" hidden><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#w-wind"/></svg><div><small>Vent</small><span id="wind"></span></div></div>
+<div class="wx-stat" id="rain-box" hidden><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#w-drop"/></svg><div><small>Pluie</small><span id="rain"></span></div></div>
+<button class="text-button" id="edit-city">{{ 'Modifier le lieu' if place else 'Choisir le lieu' }}</button>
+</div>
+</div>
+<dialog id="city-dialog">
+<form method="dialog"><button class="text-button" style="float:right">Fermer ×</button></form>
+<h2>Ta commune</h2><p>La météo et les courses utilisent le centre de la commune choisie.</p>
+<form id="search-city"><input type="hidden" name="csrf" value="{{ csrf() }}"><label>Commune française ou code postal<input name="city" required minlength="2" maxlength="80"></label><button class="primary">Rechercher</button></form>
+<button class="button" id="locate">Utiliser ma position</button>
+<p class="muted small-text">Recherche via geo.api.gouv.fr. Avec ta permission, la localisation envoie ta position arrondie au centième de degré. Open-Meteo reçoit le centre de la commune et Finishers la région et le département.</p>
+<div id="choices" aria-live="polite"></div></dialog>
+<section class="card race-panel">
+<div class="race-head"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-run"/></svg><div><h2>Courses près de toi</h2>
+<p class="muted">{{ 'Dans un rayon de 50 km · sélection Finishers' if place else 'Choisis ton lieu pour découvrir les courses alentour.' }}</p></div></div>
+<div id="race-list" aria-live="polite">{{ 'Recherche des courses…' if place else '' }}</div>
+<div class="race-advice" id="race-advice" hidden><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-leaf"/></svg><div><strong>Avis SPORTEL</strong><p id="race-advice-text"></p></div></div>
+<a id="calendar" class="primary dark" target="_blank" rel="noopener noreferrer" href="https://www.finishers.com/ou-courir/europe/france">Voir toutes les courses ↗</a>
+<small>Dates, parcours et inscriptions à vérifier avec l’organisateur. Météo fournie par <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>.</small>
+</section>
+</aside>

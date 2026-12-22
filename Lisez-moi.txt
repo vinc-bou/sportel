@@ -1,0 +1,21 @@
+SPORTEL 2.0 — Ton entraînement, à ton rythme
+
+INSTALLATION WINDOWS 10/11
+1. Extraire entièrement le ZIP dans un dossier et ouvrir Installer-SPORTEL.cmd.
+2. Créer un compte SPORTEL avec une adresse mail ou un identifiant, un pseudo facultatif et un mot de passe d'au moins 10 caractères.
+3. Connecter Garmin dans SPORTEL. Dans la fenêtre locale, saisir ses propres identifiants Garmin et le code MFA éventuel. Le mot de passe Garmin reste invisible et n'est pas enregistré.
+
+SPORTEL utilise Python 3.12 et Internet pour Garmin Connect. Le serveur tourne uniquement sur 127.0.0.1:18742. Le raccourci Bureau ouvre SPORTEL et le service démarre à la connexion Windows. Garmin est lu toutes les 2 heures tant que la session est ouverte et le PC éveillé. À la fin de l'installation, SPORTEL propose le coach IA gratuit (Ollama et Ministral 3, 3 à 6 Go, modèle choisi selon la puissance du PC). Il peut aussi être installé plus tard avec Installer-IA.cmd; sans lui, SPORTEL fournit ses recommandations locales. L'IA locale ne reçoit que les données résumées de la semaine.
+
+PARTAGE ENTRE AMIS
+Chacun installe SPORTEL sur son propre PC et crée son compte local. Depuis une activité, télécharger un fichier .sportel; l'envoyer ensuite à un ami par le moyen de son choix. Il peut l'importer dans Amis et comparer vos stats et GPS. Le GPS est facultatif; si coché, SPORTEL enlève les points situés à moins de 500 m du départ et de l'arrivée. Il est toujours possible que le reste du parcours révèle une localisation. Les données de santé quotidiennes, les mots de passe et les jetons Garmin ne sont pas inclus. Aucun serveur partagé ni compte Internet SPORTEL n'est nécessaire. Les auteurs de fichiers sont déclaratifs; ils ne constituent pas une identité vérifiée.
+
+Le fond de carte OpenStreetMap doit être activé manuellement et nécessite Internet; le tracé GPS local reste visible sans fond. Le fond de carte communique la zone affichée au fournisseur.
+
+CONFIDENTIALITÉ ET MAINTENANCE
+Tous les profils Garmin sont isolés dans l'application. Les mots de passe SPORTEL sont hachés avec scrypt et le journal, les routes et le jeton Garmin sont chiffrés avec DPAPI dans %LOCALAPPDATA%\SPORTEL\data, sous le compte Windows qui a installé l'application. Les comptes sont locaux à chaque PC. Les identifiants SPORTEL n'ouvrent pas un compte sur Internet. Les comptes SPORTEL ne constituent pas une frontière de sécurité contre une personne disposant d'un accès au même compte Windows.
+La première installation sur un PC Coach42 copie l'historique et la session dans SPORTEL et conserve l'original et une sauvegarde dans %LOCALAPPDATA%\SPORTEL\ancien-Coach42. Le premier compte SPORTEL récupère ces données. Ne pas partager les dossiers de données ni la sauvegarde.
+
+Le programme est indicatif, adapté à la pratique récente et aux données disponibles, et ne constitue pas un avis médical. Le connecteur Garmin est un connecteur communautaire et uniquement en lecture. Aucun entraînement n'est poussé vers la montre.
+
+Le programme de la semaine se recalcule après chaque import Garmin et après les retours de séance. Les semaines suivantes restent ouvertes à l'ajustement. Le tableau de bord présente les mesures quotidiennes disponibles (sommeil, fréquence cardiaque, VFC, stress, Body Battery et activité) et les compare aux mesures personnelles précédentes. Après une course, renseigner l'effort, la fatigue, le sommeil ressenti et une éventuelle douleur dans le bilan de séance. Ces retours restent privés et ne sont pas inclus dans les fichiers partagés.

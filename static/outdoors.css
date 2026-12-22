@@ -1,0 +1,70 @@
+body{background:linear-gradient(180deg,#0e234340,#08122558),var(--scene) center/cover fixed;background-attachment:fixed;min-height:100vh}
+.sidebar{background:#071225da;backdrop-filter:blur(12px)}
+.main{max-width:none;padding:18px clamp(18px,1.5vw,36px)}
+.card,.day-card,.notice,.compare-select{background:#fffffff0;border:1px solid #ffffffb8;backdrop-filter:blur(13px);box-shadow:0 6px 20px #06112118}
+.session-card,.day-today{background:linear-gradient(130deg,#efffc8ef,#caf46ddf)}
+.main>.section-heading,.coaching>.section-heading,.hero-heading,.preparation,.projection,.topbar,.topbar .eyebrow,.hero-heading .muted,footer,.section-heading:not(.compact) .muted{color:white;text-shadow:0 1px 5px #071525,0 1px 14px #061225}
+.main>.section-heading a,.coaching>.section-heading a,.preparation a,.topbar button{background:#ffffffe6;border-radius:9px;padding:5px 9px;text-shadow:none}
+.topbar .avatar,.pill,.sync-tag,.hero-heading a,.hero-heading button{text-shadow:none}
+.panorama{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(365px,1fr);gap:22px}
+.coaching,.outside{min-width:0}
+.outside{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(170px,30vh,460px)}
+.weather{display:grid;gap:6px;background:#f2f8ffb8;padding:12px 18px;font-size:14px;color:var(--ink)}
+.wx-place{display:flex;align-items:center;gap:6px;font-size:15px}
+.wx-place .ui-icon{width:17px;height:17px}
+.wx-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wx-now{display:flex;align-items:center;gap:9px;padding-right:4px}
+.wx-icon{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#temp{font-size:34px;font-weight:800;line-height:1;letter-spacing:-1px}
+#conditions{font-weight:600;font-size:15px}
+.wx-stat{display:flex;align-items:center;gap:7px;border-left:1px solid #aeb8c3;padding-left:14px;line-height:1.2}
+.wx-stat small{display:block;font-size:11px;color:var(--muted,#5b6472)}
+.wx-stat span{font-weight:600}
+.wx-row .text-button{margin-left:auto}
+[hidden]{display:none!important}
+.race-head{display:flex;gap:10px;align-items:flex-start}
+.race-head .ui-icon{width:30px;height:30px;margin-top:2px}
+.race-panel article{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+.race-panel time{display:grid;justify-items:center;width:52px;padding:6px 0;border-radius:10px;background:#eef1f5;line-height:1.1;text-transform:capitalize}
+.race-panel time .wd,.race-panel time .mo{font-size:11px;font-weight:600}
+.race-panel time .dn{font-size:20px;font-weight:800}
+.verdict-chip{padding:7px 12px;border-radius:9px;font-weight:700;font-size:14px;white-space:nowrap}
+.verdict-chip.lime{background:#b9f23c}
+.verdict-chip.blue{background:#a9d4ff}
+.verdict-chip.amber{background:#ffd978}
+.race-advice{display:flex;gap:12px;align-items:flex-start;background:#e5f8bd;padding:14px;border-radius:13px}
+.race-advice .ui-icon{width:34px;height:34px;padding:7px;border-radius:50%;background:#b9f23c;flex:none}
+.race-advice p{font-size:14px;margin:4px 0 0}
+.goal-pill{display:inline-flex;align-items:center;gap:6px}
+.goal-pill .ui-icon{width:17px;height:17px}
+.race-panel{display:grid;gap:14px;background:#fffef5db}
+.race-panel article{padding:14px;background:#ffffffbc;border-radius:13px;margin:9px 0}
+.race-panel article a{font-size:17px;color:var(--ink)}
+.race-panel p,.race-panel small{font-size:13px}
+#race-list{max-height:430px;overflow:auto}
+dialog{border:none;border-radius:19px;width:min(460px,94vw);padding:24px;color:var(--ink)}
+dialog::backdrop{background:#0b142d88}
+dialog p,dialog label,dialog button{margin:8px 0}
+#choices button{display:block;width:100%}
+.weeks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.weeks .card{padding:14px;display:grid;gap:5px;align-content:start}
+.weeks p,.projection{font-size:13px}
+.projection{margin:10px 0 20px}
+.outlook{justify-content:flex-start}
+.coaching .hero-grid,.coaching .dashboard-grid{gap:12px;margin:14px 0}
+.coaching .day-card{min-height:115px;padding:6px 3px}
+.coaching .card{padding:15px}
+.coaching .section-heading{margin:14px 0 10px}
+.coaching .session-symbol{width:44px;height:44px;font-size:30px}
+.coaching .session-card h2{font-size:24px}
+.coaching .bottom-card{flex-wrap:wrap;gap:8px}
+.coaching .chart-wrap{height:130px}
+.coaching .week-grid{gap:6px}
+.coaching .day-card b{overflow-wrap:anywhere}
+.coaching .metric{padding:10px}
+.coaching .metric b{white-space:normal}
+.coaching .chart-card .compact{flex-wrap:wrap}
+@media(min-width:1251px){body[data-section=today] .main{position:relative}body[data-section=today] .topbar{position:absolute;top:15px;right:41%;z-index:2}body[data-section=today] .topbar .eyebrow{display:none}.coaching .hero-heading{align-items:flex-start;flex-direction:column;gap:9px}.coaching h1{font-size:clamp(30px,2.4vw,48px)}.coaching .hero-heading{margin-bottom:10px}.coaching .goal-date{margin-top:5px}}
+@media(max-width:1550px){body[data-section=today] .topbar{position:static;justify-content:flex-end;margin-bottom:12px}.coaching .week-grid{overflow:auto;grid-template-columns:repeat(7,minmax(76px,1fr))}.coaching .session-symbol{display:none}.coaching .hero-heading{flex-direction:row}.coaching .dashboard-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:1250px){.panorama{display:flex;flex-direction:column}.outside{display:contents}.weather{order:-1}.race-panel{margin-bottom:12px}.coaching .hero-heading{margin-top:12px}}
+@media(max-width:800px){.weeks,.coaching .dashboard-grid{grid-template-columns:1fr}.topbar{flex-wrap:wrap}.coaching .hero-heading{flex-wrap:wrap}.main{padding:14px}.coaching .hero-grid{grid-template-columns:1fr}}
