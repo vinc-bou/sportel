@@ -1,7 +1,7 @@
 SPORTEL 2.0 — Ton entraînement, à ton rythme
 
 INSTALLATION WINDOWS 10/11
-1. Extraire entièrement le ZIP dans un dossier et ouvrir Installer-SPORTEL.cmd.
+1. Télécharger SPORTEL-Installer.exe depuis la page GitHub SPORTEL et double-cliquer dessus. Garder la fenêtre d'installation ouverte. Le ZIP et Installer-SPORTEL.cmd restent une solution manuelle.
 2. Créer un compte SPORTEL avec une adresse mail ou un identifiant, un pseudo facultatif et un mot de passe d'au moins 10 caractères.
 3. Connecter Garmin dans SPORTEL. Dans la fenêtre locale, saisir ses propres identifiants Garmin et le code MFA éventuel. Le mot de passe Garmin reste invisible et n'est pas enregistré.
 
