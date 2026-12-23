@@ -24,10 +24,11 @@ if (chatForm) {
       const data = await (await fetch('/coach/message', {method:'POST', body})).json();
       waiting.remove();
       if (data.reply) bubble('assistant', data.reply);
-      else bubble('error', data.error + (data.advice ? '\n\nConseil du programme : ' + data.advice : ''));
+      else { bubble('error', data.error + (data.advice ? '\n\nConseil du programme : ' + data.advice : '')); box.value = text; }
     } catch {
       waiting.remove();
       bubble('error', 'Le coach ne répond pas. Recharge la page et réessaie.');
+      box.value = text;
     } finally {
       button.disabled = false;
       box.focus();

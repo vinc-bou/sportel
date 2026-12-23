@@ -288,7 +288,8 @@ def coach_facts(journal, settings, plan, feedback, now=None):
     now = now or date.today()
     names = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
     bilan = daily_summary(journal, now)
-    lines = [f"Objectif : {settings['goal']} le {date.fromisoformat(settings['target']).strftime('%d/%m/%Y')}, "
+    lines = [f"Aujourd’hui : {names[now.weekday()]} {now.strftime('%d/%m/%Y')}.",
+             f"Objectif : {settings['goal']} le {date.fromisoformat(settings['target']).strftime('%d/%m/%Y')}, "
              f"phase {plan['phase']}, {plan['weeks_remaining']} semaines restantes.",
              f"Récupération du jour : {plan['recovery']}.",
              'Signaux : ' + ('; '.join(plan['alerts'] + plan['session_reasons']) or 'aucun signal d’alerte') + '.',

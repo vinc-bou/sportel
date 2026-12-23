@@ -4,6 +4,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -490,19 +491,47 @@ def settings():
 
 OLLAMA = 'http://127.0.0.1:11434'
 COACH_MODELS = ['ministral-3:8b', 'ministral-3:3b', 'qwen3:8b', 'qwen3:4b', 'qwen2.5:7b', 'llama3.1:8b', 'gemma3:4b', 'qwen2.5:3b']
+_ollama_start_lock = threading.Lock()
 
 
 def coach_model():
     """Best installed local model, in order of preference; None without Ollama."""
-    with urlopen(OLLAMA+'/api/tags', timeout=3) as response:
-        installed = {m.get('name') for m in json.load(response).get('models', [])}
+    def installed_models():
+        with urlopen(OLLAMA+'/api/tags', timeout=3) as response:
+            return {m.get('name') for m in json.load(response).get('models', [])}
+
+    try:
+        installed = installed_models()
+    except OSError:
+        with _ollama_start_lock:
+            try:
+                installed = installed_models()
+            except OSError:
+                executable = Path(os.environ.get('LOCALAPPDATA', ''))/'Programs'/'Ollama'/'ollama.exe'
+                executable = str(executable) if executable.is_file() else shutil.which('ollama')
+                if not executable:
+                    raise
+                subprocess.Popen([executable, 'serve'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                for _ in range(20):
+                    time.sleep(.5)
+                    try:
+                        installed = installed_models()
+                        break
+                    except OSError:
+                        pass
+                else:
+                    raise OSError('Ollama ne démarre pas.')
     return next((m for m in COACH_MODELS if m in installed or m+':latest' in installed), None)
 
 
-COACH_SYSTEM = """Tu es le coach de course à pied de SPORTEL. Tu parles français, tu tutoies, tu es chaleureux, concret et bref (8 lignes au maximum, sauf si on te demande plus).
+COACH_SYSTEM = """Tu es le coach de course à pied personnel de SPORTEL. Tu parles français, tu tutoies, tu es naturel, attentif et concret (8 lignes au maximum, sauf si on te demande plus).
 Règles impératives :
-- Appuie-toi uniquement sur les DONNÉES ci-dessous ; n'invente aucun chiffre. S'il manque une information, dis-le.
-- Le programme de la semaine est une limite de sécurité : ne propose jamais une séance plus longue ou plus intense que prévu, ni de volume en plus. Tu peux raccourcir, alléger, remplacer par de la marche ou déplacer une séance dans la semaine.
+- Réponds d'abord à la question posée. Tiens compte du programme, des mesures, des messages précédents et de ce que la personne vient de te dire (course prévue, travail, fêtes, famille, fatigue). N'invente aucun chiffre ni événement.
+- Vérifie le jour et la séance concernés avant de conseiller. Si la personne annonce une course alors que le programme indique repos ou récupération, dis clairement que cette course n'est pas dans le plan et demande sa distance et si c'est une compétition ou une sortie. Ne propose aucune séance de course ce jour-là avant d'avoir clarifié.
+- Propose une adaptation précise et réaliste à ses contraintes, sans jugement sur les repas ou les fêtes. Pose une seule question utile au maximum. N'aborde pas la nourriture si la personne n'en parle pas. Évite de répéter un conseil générique déjà donné.
+- Les fêtes et événements personnels ne sont pas automatiquement inscrits dans le programme. Si la personne en parle, reconnais-le et aide-la à choisir un ajustement ; ne prétends pas que le programme a déjà changé. Cette discussion donne des conseils, elle ne modifie pas les séances affichées.
+- Le programme est une limite de sécurité : un jour de repos reste sans course, et pour un jour de course ne propose jamais une durée ou une intensité supérieure à celle prévue ni de volume en plus. Tu peux raccourcir, alléger, remplacer par de la marche ou déplacer une séance de course prévue dans la semaine, sans dépasser le volume total. N'invente pas de seuil de fréquence cardiaque.
 - Explique tes conseils avec les signaux fournis (sommeil, FC au repos, VFC, ressenti).
 - En cas de douleur : conseille d'arrêter la course, de demander un avis professionnel et de cocher la douleur dans « Mon profil ».
 - Tu n'es pas médecin et tu ne poses pas de diagnostic.
@@ -536,6 +565,23 @@ def coach_guard(reply, limit, message):
     return reply + ''.join('\n\n'+n for n in notes)
 
 
+def coach_schedule_reply(message, plan, now=None):
+    """Clarify a race the runner mentions on a day the plan reserves for rest."""
+    if not re.search(r'\bdemain\b', message, re.I) or not re.search(r'\b(course|courir|séance)\b', message, re.I):
+        return None
+    tomorrow = (now or date.today()) + timedelta(days=1)
+    day = next((item for item in plan['days'] if item['date'] == tomorrow.isoformat()), None)
+    if not day or day['minutes'] or day['kind'] not in {'Repos', 'Récupération'}:
+        return None
+    reply = (f"Tu as raison de me le signaler : ton programme affiche {day['kind'].lower()} demain "
+             f"{tomorrow.strftime('%d/%m')}, alors que tu me dis avoir une course. "
+             "Je ne connais pas encore cet événement. Est-ce une compétition ou une sortie prévue, et quelle distance ? "
+             "Avec ces détails, je pourrai te conseiller quoi alléger dans le reste de la semaine, selon ta récupération.")
+    if re.search(r'fêtes|no[eë]l|nouvel an', message, re.I):
+        reply += " Pour les fêtes, on adapte les jours de course à tes disponibilités et à ton sommeil, sans chercher à rattraper une séance."
+    return reply
+
+
 @app.get('/coach')
 def coach_page():
     return redirect(url_for('programme', _anchor='coach'))
@@ -552,11 +598,15 @@ def coach_message():
     path = ctx['profile']/'coach.bin'
     chat = read_private(path, [])
     try:
-        reply, model = coach_reply(chat+[{'role':'user','content':text}], facts)
+        reply = coach_schedule_reply(text, plan)
+        if reply:
+            model = 'SPORTEL'
+        else:
+            reply, model = coach_reply(chat+[{'role':'user','content':text}], facts)
         if not reply:
             raise ValueError('empty')
     except LookupError:
-        return {'error':'Le coach IA n’est pas installé sur ce PC. Lance Installer-IA.cmd dans le dossier SPORTEL.', 'advice':plan['advice']}, 503
+        return {'error':'Le modèle du coach IA n’est pas installé. Relance SPORTEL-Installer.exe et choisis O pour l’installer.', 'advice':plan['advice']}, 503
     except (OSError, ValueError, KeyError, TypeError):
         return {'error':'Le coach IA ne répond pas. Vérifie qu’Ollama est ouvert, puis réessaie.', 'advice':plan['advice']}, 503
     ran = [r.get('minutes') or 0 for _, r in ctx['runs'][:1]]

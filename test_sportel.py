@@ -201,6 +201,18 @@ class CoachModelTests(unittest.TestCase):
         with self.installed('mistral:latest'):
             self.assertIsNone(coach_model())
 
+    def test_restarts_installed_ollama_when_service_is_off(self):
+        from app import coach_model
+        from unittest import mock
+        models = io.BytesIO(json.dumps({'models':[{'name':'ministral-3:8b'}]}).encode())
+        with mock.patch('app.urlopen', side_effect=[OSError(), OSError(), models]), \
+             mock.patch('app.Path.is_file', return_value=False), \
+             mock.patch('app.shutil.which', return_value='ollama.exe'), \
+             mock.patch('app.subprocess.Popen') as launch, mock.patch('app.time.sleep'):
+            self.assertEqual(coach_model(), 'ministral-3:8b')
+        launch.assert_called_once()
+        self.assertEqual(launch.call_args.args[0], ['ollama.exe', 'serve'])
+
 
 
 class CoachChatTests(unittest.TestCase):
@@ -213,7 +225,7 @@ class CoachChatTests(unittest.TestCase):
         journal = {'days':days,'runs':{'7':{'date':str(now-timedelta(days=1))+' 09:00','km':6,'minutes':33}}}
         feedback = {'7':{'effort':7,'fatigue':'tired','sleep':'poor','pain':'none'}}
         facts = coach_facts(journal, settings, training(journal, settings, now, feedback), feedback, now)
-        for expected in ['VFC plus basse que d’habitude', 'Sommeil court', 'FC au repos 60 bpm (habituellement 50)',
+        for expected in ['Aujourd’hui : Lun 02/03/2026', 'VFC plus basse que d’habitude', 'Sommeil court', 'FC au repos 60 bpm (habituellement 50)',
                          '(aujourd’hui)', 'effort 7/10', 'fatigue : fatigue inhabituelle', 'Douleur déclarée dans le profil : non']:
             self.assertIn(expected, facts)
 
@@ -222,6 +234,16 @@ class CoachChatTests(unittest.TestCase):
         self.assertEqual(coach_guard('Fais 20 min faciles.', 25, 'Je fais quoi ?'), 'Fais 20 min faciles.')
         self.assertIn('aucune séance ne dépasse 25 min', coach_guard('Tente 60 minutes.', 25, 'ok'))
         self.assertIn('avis professionnel', coach_guard('Repos.', 25, "J'ai mal au genou"))
+
+    def test_coach_asks_about_unplanned_race_and_holidays(self):
+        from app import coach_schedule_reply
+        now = date(2026, 12, 22)
+        plan = {'days': [{'date':'2026-12-23','kind':'Repos','minutes':0}]}
+        reply = coach_schedule_reply("J'ai une course demain, et les fêtes ?", plan, now)
+        self.assertIn('repos demain 23/12', reply)
+        self.assertIn('quelle distance', reply)
+        self.assertIn('Pour les fêtes', reply)
+        self.assertIsNone(coach_schedule_reply('Comment va mon sommeil ?', plan, now))
 
     def test_message_route_saves_chat_and_handles_missing_ai(self):
         from unittest import mock
@@ -236,7 +258,7 @@ class CoachChatTests(unittest.TestCase):
         with mock.patch('app.coach_model', return_value=None):
             missing = client.post('/coach/message', data={'csrf':token,'message':'Salut'})
         self.assertEqual(missing.status_code, 503)
-        self.assertIn('Installer-IA', missing.get_json()['error'])
+        self.assertIn('SPORTEL-Installer.exe', missing.get_json()['error'])
         reply = io.BytesIO(json.dumps({'message':{'content':'<think>x</think>**Repos** aujourd’hui, puis 90 min dimanche. *Écoute-toi.*'}}).encode())
         with mock.patch('app.coach_model', return_value='ministral-3:8b'), mock.patch('app.urlopen', return_value=reply) as call:
             answer = client.post('/coach/message', data={'csrf':token,'message':'Je fais quoi ?'}).get_json()
